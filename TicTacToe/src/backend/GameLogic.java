@@ -29,7 +29,7 @@ public class GameLogic {
 			new Point[] { new Point(0, 2), new Point(1, 2), new Point(2, 2) },
 //		diagonals
 			new Point[] { new Point(0, 0), new Point(1, 1), new Point(2, 2) },
-			new Point[] { new Point(2, 0), new Point(1, 1), new Point(0, 2) } });
+			new Point[] { new Point(0, 2), new Point(1, 1), new Point(2, 0) } });
 
 	// 1 for player 1, -1 for player two
 	private static int turnFlag = 1;
@@ -47,7 +47,7 @@ public class GameLogic {
 //			else :
 //				flip turn flag
 //		else :
-//			announce illegality and demand new move
+//			ignore move
 		if (isRunning) {
 			if (evaluateMoveLegality(field)) {
 				boardRepresentation[field.x][field.y] = turnFlag;
@@ -110,4 +110,18 @@ public class GameLogic {
 		return boardRepresentation[field.x][field.y];
 	}
 
+	public static void resetGameLogic() {
+		for (int x = 0; x < 3; x++) {
+			for (int y = 0; y < 3; y++) {
+				boardRepresentation[x][y] = 0;
+			}
+		}
+		isRunning = true;
+		moveCounter = 0;
+		winningLine = null;
+		drawFlag = false;
+		winnerFlag = 0;
+		turnFlag = 1;
+	}
+	
 }

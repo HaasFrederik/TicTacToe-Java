@@ -141,7 +141,6 @@ public class Gameboard extends JPanel {
 		} else if (2*fieldCenterDistance + insetY < clickY && clickY < 3 * fieldCenterDistance + insetY){
 			y = 2;
 		} else return null;
-		System.out.println("x: " + x + "; y: " + y);
 		return new Point(x,y);
 	}
 	
@@ -175,6 +174,7 @@ public class Gameboard extends JPanel {
 	
 	private void paintCircle(Point field, Graphics2D g2) {
 		Point fieldCenter = getFieldCenter(field);
+		g2.setColor(Color.RED);
 		int topLeftX = fieldCenter.x - fieldCenterDistance/2 + 10;
 		int topLeftY = fieldCenter.y - fieldCenterDistance/2 + 10;
 		Shape circle = new Ellipse2D.Double(topLeftX, topLeftY, fieldCenterDistance - 20, fieldCenterDistance - 20);
@@ -183,6 +183,7 @@ public class Gameboard extends JPanel {
 	
 	private void paintCross(Point field, Graphics2D g2) {
 		Point fieldCenter = getFieldCenter(field);
+		g2.setColor(Color.BLUE);
 		int x = fieldCenter.x;
 		int y = fieldCenter.y;
 		int offset = fieldCenterDistance/2-10;
@@ -193,12 +194,6 @@ public class Gameboard extends JPanel {
 	private void showGamestate(Graphics2D g2) {
 		if (GameLogic.winnerFlag != 0) {
 			paintWinningLine(g2);
-			try {
-				TimeUnit.MILLISECONDS.sleep(500);
-			} catch (InterruptedException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
 			displayGameEndDialog();
 		} else if (GameLogic.drawFlag) {
 			displayGameEndDialog();
@@ -206,9 +201,10 @@ public class Gameboard extends JPanel {
 	}
 	
 	private void paintWinningLine(Graphics2D g2) {
+		g2.setStroke(new BasicStroke(4));
 		Point startField = GameLogic.winningLine[0];
 		Point endField = GameLogic.winningLine[2];
-		double offset = Math.sqrt(2)/2 * fieldCenterDistance - fieldCenterDistance/3;
+		double offset = Math.sqrt(2)/2 * fieldCenterDistance - fieldCenterDistance/5;
 		int startX = getFieldCenter(startField).x;
 		int startY = getFieldCenter(startField).y;
 		int endX = getFieldCenter(endField).x;
@@ -225,21 +221,32 @@ public class Gameboard extends JPanel {
 		}
 //		diagonals
 		else {
+//			is 1 for top-left to bottom right; -1 for top-right to bottom-left
+			int directionalFactor;
+			if (startField.x == startField.y) directionalFactor= 1;
+			else directionalFactor = -1;
 			startX -= offset;
 			endX += offset;
-			startY -= offset;
-			endY += offset;
+			startY -= directionalFactor * offset;
+			endY += directionalFactor * offset;
 		}
-		g2.setColor(Color.RED);
+		g2.setColor(Color.GREEN);
 		g2.drawLine(startX, startY, endX, endY);
 		g2.setColor(Color.BLACK);
+		g2.setStroke(new BasicStroke(2));
 	}
 	
 	private void displayGameEndDialog() {
 		JDialog gameEndDialog = new JDialog();
-		
+		gameEndDialog.setLocation(getFieldCenter(new Point(2,1)));
 		gameEndDialog.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		JButton againButton = new JButton("Nochmal!");
+		againButton.addActionListener(l -> {
+			GameLogic.resetGameLogic();
+			gameEndDialog.dispose();
+			this.repaint();
+		});
+		
 		String winMessage;
 		if (GameLogic.drawFlag) winMessage = "Unentschieden";
 		else if (GameLogic.winnerFlag == 1) winMessage = "Spieler 1 gewinnt";
@@ -249,7 +256,7 @@ public class Gameboard extends JPanel {
 		gameEndDialog.validate();
 		gameEndDialog.pack();
 		gameEndDialog.setVisible(true);
-		gameEndDialog.setModal(true);
+		
 	}
 	
 }
